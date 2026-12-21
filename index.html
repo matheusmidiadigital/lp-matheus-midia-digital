@@ -1071,6 +1071,96 @@
     .folio-media img{transition:none}
     /* arco parado e nítido: o JS posiciona na curva sem rotação nem blur */
   }
+
+  /* ============ iPad / tablet (761–1020px): faixa própria ============
+     Sem tocar no mobile (até 760px) nem no desktop (acima de 1020px,
+     salvo as miniaturas dos cases, que vão até 1180px abaixo).
+     Corrige a zona morta 761–1020px, onde o menu de desktop sumia
+     sem o botão Menu aparecer. */
+  @media (min-width:761px) and (max-width:1020px){
+    body{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .header-in{gap:16px}
+    .menu-btn{
+      display:inline-flex;align-items:center;gap:8px;margin-left:auto;
+      min-height:46px;min-width:44px;padding:10px 18px;border-radius:999px;cursor:pointer;
+      background:rgba(14,26,34,.7);border:1px solid var(--line-strong);color:var(--ink);
+      font-family:"Sora",sans-serif;font-weight:700;font-size:15px;
+    }
+    .menu-btn svg{width:20px;height:20px;color:var(--cyan)}
+    .btn-header{margin-left:0}
+    .mobile-nav{
+      position:absolute;top:100%;left:0;right:0;flex-direction:column;
+      padding:6px 20px 14px;background:rgba(5,10,14,.97);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line-strong);
+      box-shadow:0 24px 44px rgba(0,0,0,.5);
+    }
+    .mobile-nav.open{display:flex}
+    .mobile-nav a{
+      display:flex;align-items:center;min-height:54px;padding:12px 6px;
+      text-decoration:none;color:var(--ink);
+      font-family:"Sora",sans-serif;font-weight:600;font-size:17px;
+      border-top:1px solid var(--line);
+    }
+    .mobile-nav a:first-child{border-top:none}
+    .mobile-nav a::after{content:"\2192";margin-left:auto;color:var(--cyan);font-size:18px}
+    .mobile-nav a:active{color:var(--cyan)}
+
+    /* hero em retrato: foto centralizada, plaquinhas dentro da foto */
+    .hero{padding:calc(var(--header-h) + 40px) 0 60px}
+    .hero-grid{gap:38px}
+    .hero-copy{max-width:720px}
+    .hero-photo{width:min(560px,100%);margin-inline:auto}
+    .hero-chip{left:16px;bottom:16px}
+    .hero-chip-2{right:16px;top:16px}
+
+    /* respiro menor que o desktop, maior que o mobile */
+    .section{padding:72px 0}
+    .final{padding:76px 0}
+    .agenda{padding:0 0 72px}
+    .sec-head{margin-bottom:40px}
+
+    /* dor: os 3 cards numa linha só, sem órfão */
+    .pain-grid{grid-template-columns:repeat(3,1fr);gap:16px}
+    .pain{padding:24px 20px}
+    .pain h3{font-size:18.5px}
+    .pain p{font-size:15.5px}
+
+    /* produtos em 2 colunas (antes empilhavam em 1) */
+    .prod-grid{grid-template-columns:1fr 1fr}
+    .prod{padding:30px 26px}
+    .prod h3{font-size:23px}
+
+    /* feedback centralizado na coluna única */
+    .feedback-grid{gap:36px}
+    .feedback-img{margin-inline:auto}
+    .feedback-copy{max-width:640px;margin-inline:auto;text-align:center}
+    .feedback-copy .stars{justify-content:center}
+    .feedback-copy .fb-chips{justify-content:center}
+
+    /* formulário com largura confortável, centralizado */
+    .final-grid{gap:36px}
+    .final-grid>div:first-child{max-width:680px;margin-inline:auto;width:100%}
+    form.quote{width:min(640px,100%);margin-inline:auto}
+
+    /* arco sem encostar nas bordas (raio menor no JS nesta faixa) */
+    .arc-fan{height:176px}
+    .arc-fan img{width:100px;height:100px;border-radius:22px}
+
+    /* CTA fixo também no tablet, botão centralizado */
+    .sticky-cta{padding-inline:20px}
+    .sticky-cta .btn{max-width:640px;margin-inline:auto}
+    .sticky-cta.show{display:block;animation:sticky-in .35s ease}
+  }
+  /* miniaturas dos cases: proporção em vez de altura fixa até 1180px,
+     para as artes verticais não serem cortadas no retrato nem no paisagem */
+  @media (min-width:761px) and (max-width:1180px){
+    .case-thumbs img{height:auto;aspect-ratio:16/10}
+    .case-thumbs.three img{aspect-ratio:4/3}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .mobile-nav,.menu-btn{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -2148,7 +2238,8 @@
   function posicionarArco(giro){
     if (!arco) return;
     var largura = arco.clientWidth || window.innerWidth;
-    var rx = Math.min(430, largura * .46);       /* raio horizontal da elipse */
+    var fator = (window.innerWidth >= 761 && window.innerWidth <= 1020) ? .42 : .46;
+    var rx = Math.min(430, largura * fator);       /* raio horizontal da elipse */
     var ry = rx * .38;                            /* achatamento vertical */
     arcoImgs.forEach(function(img, i){
       var a = (arcoAngulos[i] + giro) * Math.PI / 180;
